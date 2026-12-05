@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brainrot Heist 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game" aria-label="First-person Brainrot Heist game"></div>
+  <div class="vignette"></div>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">✦</span><div>BRAINROT <strong>HEIST</strong><small>FIRST PERSON / 3D <span id="mode-badge" hidden>· GOATED MODE</span></small></div></div>
+    <div class="top-stats">
+      <div class="stat"><span>CASH</span><strong id="cash">$100</strong></div>
+      <div class="stat"><span>INCOME</span><strong id="income">+$3/s</strong></div>
+      <div class="stat"><span>YOUR BASE</span><strong id="slots">1 / 20</strong></div>
+    </div>
+  </header>
+  <aside class="market-card">
+    <div class="card-eyebrow">✦ THE MARKET</div>
+    <strong id="offer-name">Loading...</strong>
+    <div id="offer-rarity" class="rarity"></div>
+    <div class="market-price"><span id="offer-price"></span><span id="offer-income"></span></div>
+    <div class="market-timer">NEW OFFER IN <b id="offer-time">12</b>S</div>
+  </aside>
+  <aside class="status-card">
+    <div><span class="status-label">YOUR SHIELD</span><strong id="shield">READY</strong></div>
+    <div><span class="status-label">RIVAL SHIELD</span><strong id="rival-shield">LOCKED</strong></div>
+    <div><span class="status-label">STUN PULSE · F</span><strong id="pulse-status">NOT OWNED</strong></div>
+    <div><span class="status-label">SPRINT BOOTS</span><strong id="boots-status">NOT OWNED</strong></div>
+    <div><span class="status-label">HOME BEACON · H</span><strong id="home-status">NOT OWNED</strong></div>
+    <div><span class="status-label">SNEAK CLOAK · C</span><strong id="cloak-status">NOT OWNED</strong></div>
+    <div><span class="status-label">BASE ALARM</span><strong id="alarm-status">NOT OWNED</strong></div>
+    <div><span class="status-label">SNAP · SPACE</span><strong id="snap-status">NOT OWNED</strong></div>
+  </aside>
+  <div class="crosshair" aria-hidden="true"></div>
+  <div id="prompt" class="prompt"></div>
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+  <footer class="controls"><span><kbd>W A S D</kbd> MOVE</span><span><kbd>MOUSE</kbd> LOOK</span><span><kbd>E</kbd> INTERACT</span><span><kbd>SPACE</kbd> SNAP</span><span><kbd>F</kbd> PULSE</span><span><kbd>H</kbd> HOME</span><span><kbd>C</kbd> CLOAK</span><span><kbd>L</kbd> SHIELD</span><span id="command-control" hidden><kbd>Q</kbd> COMMAND</span><span id="reassemble-control" hidden><kbd>N</kbd> REASSEMBLE</span><span><kbd>R</kbd> RESTART</span></footer>
+  <section id="command-panel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="command-title">
+    <div class="shop-panel">
+      <div class="intro-kicker">GOATED MODE TOOL</div>
+      <h2 id="command-title">Command your wishes</h2>
+      <p class="shop-description">Type a supported wish. The game is paused while this panel is open.</p>
+      <form id="command-form">
+        <label for="command-input">Your wish</label>
+        <div class="command-entry">
+          <input id="command-input" type="text" maxlength="100" placeholder="cash 10000" autocomplete="off">
+          <button type="submit">GRANT</button>
+        </div>
+      </form>
+      <p id="command-message" class="shop-message" role="status" aria-live="polite"></p>
+      <div class="command-help">
+        <strong>Supported wishes</strong>
+        <p><code>cash 10000</code> (1 to 1,000,000,000), or <code>give me 10000 cash</code></p>
+        <p><code>brainrot Mega Mech</code> or <code>give me Mega Mech</code></p>
+        <p>Brainrots: Bananinja, Socktopus, Disco Pigeon, Pizza Wizard, Turbo Turnip, Cosmic Toaster, Chroma Gecko, Godly Noodle, Mega Mech, Glitch Gremlin.</p>
+        <p><code>shield 60</code> (1 to 3600 seconds), <code>stun rivals</code>, <code>teleport home</code>, <code>recharge tools</code></p>
+        <p>Brainrots require an available base slot. Other wishes are not supported.</p>
+      </div>
+      <button id="close-command" class="shop-close" type="button">BACK TO THE HEIST ↗</button>
+      <p class="intro-hint">Press Esc to close and pause</p>
+    </div>
+  </section>
+  <section id="tool-shop" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="shop-panel">
+      <div class="shop-heading"><div><div class="intro-kicker">GEAR UP FOR THE HEIST</div><h2 id="shop-title">Tool Shop</h2></div><div class="shop-cash">CASH <strong id="shop-cash">$0</strong></div></div>
+      <p class="shop-description">Buy once and keep your tools until you restart. The game is paused while you shop.</p>
+      <div id="shop-items" class="shop-items"></div>
+      <p id="shop-message" class="shop-message" role="status" aria-live="polite"></p>
+      <button id="close-shop" class="shop-close" type="button">BACK TO THE HEIST ↗</button>
+      <p class="intro-hint">Press Esc to close and pause</p>
+    </div>
+  </section>
+  <section id="overlay" class="overlay">
+    <div class="intro">
+      <div class="intro-kicker">✦ A FIRST-PERSON HEIST ✦</div>
+      <h1>BRAINROT<br><em>HEIST</em><span>3D</span></h1>
+      <p>Build your collection. Sneak into four rival bases. Protect your brainrots from their raiders.</p>
+      <label class="mode-option">
+        <input id="goated-mode" type="checkbox">
+        <span><strong>GOATED MODE</strong><small>$1,000,000, all tools, and protection from guards. Rivals can still steal from you. Changing modes starts a new run.</small></span>
+      </label>
+      <button id="start" type="button">ENTER THE ARENA <span>↗</span></button>
+      <div id="overlay-hint" class="intro-hint">Click to capture your mouse · Esc to pause</div>
+      <div id="load-error" class="error" role="alert"></div>
+    </div>
+  </section>
+  <script type="module" src="game.mjs"></script>
+</body>
+</html>

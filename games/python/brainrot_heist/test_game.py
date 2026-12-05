@@ -8,7 +8,7 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 import pygame
 
 from main import (
-    CREATURES, HEIGHT, MARKET, PLAYER_BASE, RIVAL_BASE, SLOTS, WIDTH,
+    CREATURES, HEIGHT, MARKET, PLAYER_BASE, RARITY_COLORS, RIVAL_BASE, SLOTS, WIDTH,
     Game, View, slot_position,
 )
 
@@ -105,7 +105,15 @@ class GameTests(unittest.TestCase):
         self.assertIsNone(self.game.raider_carry)
 
     def test_offer_rolls_and_all_creatures_render(self) -> None:
-        self.assertEqual({self.game.roll_offer() for _ in range(5000)}, set(CREATURES))
+        offers = [self.game.offer] + [self.game.roll_offer() for _ in range(5000)]
+        self.assertEqual(set(offers), set(CREATURES))
+        self.assertTrue(all(offer.rarity not in {"Chroma", "God", "Mega"} for offer in offers[:3]))
+        top_tiers = {creature.rarity: creature for creature in CREATURES}
+        self.assertTrue({"Chroma", "God", "Mega"} <= top_tiers.keys())
+        self.assertLess(top_tiers["Chroma"].price, top_tiers["God"].price)
+        self.assertLess(top_tiers["God"].price, top_tiers["Mega"].price)
+        self.assertLess(top_tiers["Chroma"].income, top_tiers["God"].income)
+        self.assertLess(top_tiers["God"].income, top_tiers["Mega"].income)
         pygame.init()
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
         view = View(screen)
@@ -115,7 +123,19 @@ class GameTests(unittest.TestCase):
             self.game.carried = creature
             self.game.raider_carry = creature
             view.draw(self.game)
+        for rarity in ("Chroma", "God", "Mega"):
+            self.assertIn(rarity, RARITY_COLORS)
         pygame.quit()
+
+    def test_special_offers_appear_after_three_regular_offers(self) -> None:
+        game = Game(random.Random(11))
+        cycle = [game.offer] + [game.roll_offer() for _ in range(3)]
+        self.assertTrue(all(offer.rarity not in {"Chroma", "God", "Mega"} for offer in cycle[:3]))
+        self.assertIn(cycle[3].rarity, {"Chroma", "God", "Mega"})
+
+        next_cycle = [game.roll_offer() for _ in range(4)]
+        self.assertTrue(all(offer.rarity not in {"Chroma", "God", "Mega"} for offer in next_cycle[:3]))
+        self.assertIn(next_cycle[3].rarity, {"Chroma", "God", "Mega"})
 
 
 if __name__ == "__main__":

@@ -1,0 +1,89 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: "Trebuchet MS", system-ui, sans-serif; }
+body { margin: 0; overflow: hidden; color: #fff; background: #111827; }
+#game, #game canvas, .vignette { position: fixed; inset: 0; width: 100%; height: 100%; }
+#game canvas { display: block; }
+.vignette { pointer-events: none; background: radial-gradient(ellipse at center, transparent 40%, rgba(12, 14, 33, .38) 100%); }
+.topbar { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 20px; padding: 22px 28px; pointer-events: none; }
+.brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 900; letter-spacing: .03em; text-shadow: 0 2px 6px #0008; }
+.brand strong { color: #ffda64; }
+.brand small { display: block; color: #fff9; font-size: 9px; letter-spacing: .2em; }
+.brand-icon { display: grid; width: 38px; height: 38px; place-items: center; color: #382239; background: #ffda64; border-radius: 12px; font-size: 21px; }
+.top-stats { display: flex; gap: 8px; }
+.stat, .market-card, .status-card { border: 1px solid #ffffff24; background: #17213ad9; box-shadow: 0 8px 30px #12142b33; backdrop-filter: blur(12px); }
+.stat { min-width: 103px; padding: 9px 16px; border-radius: 12px; }
+.stat span, .status-label { display: block; margin-bottom: 3px; color: #a8b8cf; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.stat strong { font-size: 16px; }
+.stat:first-child strong { color: #ffdb74; }
+.market-card { position: fixed; top: 99px; left: 28px; width: 217px; padding: 16px; border-radius: 15px; pointer-events: none; }
+.card-eyebrow { color: #dcc2ff; font-size: 10px; font-weight: 900; letter-spacing: .15em; }
+.market-card > strong { display: block; margin-top: 11px; font-size: 18px; }
+.rarity { margin: 4px 0 13px; color: #b6d6ff; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+.market-price { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
+#offer-price { color: #ffda64; }
+#offer-income { color: #91efbd; }
+.market-timer { margin-top: 12px; padding-top: 10px; border-top: 1px solid #ffffff1a; color: #a8b8cf; font-size: 9px; letter-spacing: .08em; }
+.status-card { position: fixed; top: 99px; right: 28px; display: grid; gap: 13px; min-width: 142px; padding: 14px; border-radius: 15px; pointer-events: none; }
+.status-card strong { color: #8bf3c0; font-size: 12px; }
+.status-card .locked { color: #ffacb3; }
+.crosshair { position: fixed; left: 50%; top: 50%; width: 7px; height: 7px; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 7px #000; pointer-events: none; }
+.prompt { position: fixed; top: calc(50% + 28px); left: 50%; transform: translateX(-50%); padding: 8px 13px; border-radius: 8px; background: #142037d9; font-size: 12px; font-weight: bold; pointer-events: none; }
+.prompt:empty, .message:empty { display: none; }
+.message { position: fixed; bottom: 83px; left: 50%; max-width: min(90vw, 600px); transform: translateX(-50%); padding: 10px 18px; border: 1px solid #ffdc7655; border-radius: 10px; background: #1b253be8; color: #ffe3a2; font-size: 13px; text-align: center; pointer-events: none; }
+.controls { position: fixed; left: 50%; bottom: 20px; display: flex; gap: 16px; transform: translateX(-50%); padding: 10px 14px; border: 1px solid #ffffff1c; border-radius: 10px; background: #17213acc; color: #bfcbe0; white-space: nowrap; font-size: 9px; font-weight: 800; letter-spacing: .04em; pointer-events: none; }
+kbd { margin-right: 4px; color: white; font: inherit; }
+.overlay { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; background: #101528ba; backdrop-filter: blur(7px); }
+.overlay.hidden { display: none; }
+.intro { width: min(510px, 100%); padding: 40px; border: 1px solid #ffffff38; border-radius: 24px; background: linear-gradient(145deg, #293650f5, #171d36fa); box-shadow: 0 30px 100px #0007; text-align: center; }
+.intro-kicker { color: #cdb3ff; font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+h1 { margin: 19px 0; font-size: clamp(44px, 10vw, 76px); line-height: .87; letter-spacing: -.065em; }
+h1 em { color: #ffda64; font-style: normal; }
+h1 span { margin-left: 9px; color: #91e6ff; font-size: .3em; vertical-align: middle; letter-spacing: 0; }
+.intro p { max-width: 340px; margin: 20px auto 25px; color: #c5d0df; font-size: 14px; line-height: 1.6; }
+.mode-option { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 18px; padding: 12px; border: 1px solid #ffda6455; border-radius: 10px; background: #ffda6412; cursor: pointer; text-align: left; }
+.mode-option input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: #ffda64; }
+.mode-option input:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.mode-option strong { color: #ffda64; font-size: 12px; letter-spacing: .08em; }
+.mode-option small { display: block; margin-top: 4px; color: #c5d0df; font-size: 11px; line-height: 1.4; }
+#mode-badge { color: #ffda64; }
+.intro button { width: 100%; padding: 15px 20px; border: 0; border-radius: 10px; background: #ffda64; color: #30243b; cursor: pointer; font: inherit; font-size: 12px; font-weight: 900; letter-spacing: .08em; }
+.intro button:hover { background: #ffe596; }
+.intro button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.intro button span { float: right; }
+.intro-hint { margin-top: 16px; color: #a7b3c8; font-size: 11px; }
+.error { margin-top: 12px; color: #ffb4b4; font-size: 12px; }
+.shop-panel { width: min(590px, 100%); max-height: 90vh; overflow-y: auto; padding: 32px; border: 1px solid #ffffff38; border-radius: 24px; background: linear-gradient(145deg, #293650, #171d36); box-shadow: 0 30px 100px #0007; }
+.shop-heading { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.shop-heading h2 { margin: 8px 0; font-size: 32px; }
+.shop-cash { color: #a8b8cf; font-size: 10px; font-weight: bold; letter-spacing: .1em; }
+.shop-cash strong { display: block; color: #ffda64; font-size: 20px; letter-spacing: 0; }
+.shop-description { color: #c5d0df; font-size: 13px; line-height: 1.5; }
+.shop-items { display: grid; gap: 10px; margin-top: 18px; }
+.shop-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #ffffff20; border-radius: 12px; background: #ffffff0a; }
+.shop-item h3 { margin: 0 0 4px; font-size: 16px; }
+.shop-item p { margin: 0; color: #b7c7da; font-size: 12px; line-height: 1.5; }
+.shop-item button, .shop-close { flex-shrink: 0; padding: 11px 15px; border: 0; border-radius: 8px; background: #ffda64; color: #30243b; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+.shop-item button:disabled { background: #596777; color: #e5eaf0; cursor: default; }
+.shop-item button:focus-visible, .shop-close:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.shop-message { min-height: 1.4em; color: #ffe3a2; font-size: 13px; }
+.shop-close { width: 100%; }
+.command-entry { display: flex; gap: 10px; margin-top: 8px; }
+.command-entry input { flex: 1; min-width: 0; padding: 11px; border: 1px solid #ffffff55; border-radius: 8px; background: #101528; color: white; font: inherit; }
+.command-entry button { padding: 11px 15px; border: 0; border-radius: 8px; background: #ffda64; color: #30243b; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+.command-entry input:focus-visible, .command-entry button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.command-help { margin-bottom: 20px; color: #c5d0df; font-size: 12px; line-height: 1.5; }
+.command-help code { color: #ffda64; }
+@media (max-width: 650px) {
+  .topbar { padding: 12px; }
+  .brand { font-size: 11px; }
+  .brand-icon { width: 30px; height: 30px; }
+  .stat { min-width: 0; padding: 7px; }
+  .stat strong { font-size: 12px; }
+  .stat span { font-size: 8px; }
+  .market-card { top: 73px; left: 12px; width: 155px; padding: 10px; }
+  .market-card > strong { font-size: 14px; }
+  .status-card { top: 73px; right: 12px; min-width: 110px; padding: 10px; }
+  .controls { width: calc(100% - 20px); justify-content: center; flex-wrap: wrap; gap: 5px 8px; bottom: 10px; padding: 8px; font-size: 8px; }
+  .message { bottom: 54px; }
+  .intro { padding: 28px 20px; }
+}

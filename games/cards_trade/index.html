@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Trade 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <h1>🃏 CARD <b>TRADE</b></h1>
+    <nav id="tabs">
+      <button data-mode="album">Album</button>
+      <button data-mode="binder">Binder</button>
+      <button data-mode="shop">Shop</button>
+      <button data-mode="trade">Trade</button>
+      <button data-mode="duel">Duel</button>
+    </nav>
+    <div class="stats">
+      <div><span>COINS</span><strong id="coins">$0</strong></div>
+      <div><span>ALBUM</span><strong id="album">0/100</strong></div>
+      <div><span>BINDER</span><strong id="binder">0/60</strong></div>
+    </div>
+  </header>
+  <main>
+    <div id="stage"></div>
+    <aside id="panel"></aside>
+  </main>
+  <footer id="message"></footer>
+  <script type="module" src="game.mjs"></script>
+</body>
+</html>

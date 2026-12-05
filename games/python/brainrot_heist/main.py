@@ -40,7 +40,18 @@ CREATURES = (
     CreatureType("Pizza Wizard", "Epic", (255, 149, 91), 350, 24, "pizza", 10),
     CreatureType("Turbo Turnip", "Legendary", (192, 138, 255), 850, 60, "turnip", 5),
     CreatureType("Cosmic Toaster", "Mythic", (114, 240, 216), 2000, 150, "toaster", 2),
+    CreatureType("Chroma Gecko", "Chroma", (93, 231, 154), 5000, 350, "chroma", 1),
+    CreatureType("Godly Noodle", "God", (255, 218, 91), 15000, 1000, "god", 1),
+    CreatureType("Mega Mech", "Mega", (255, 111, 92), 50000, 3000, "mega", 1),
 )
+SPECIAL_RARITIES = frozenset({"Chroma", "God", "Mega"})
+SPECIAL_CREATURES = tuple(
+    creature for creature in CREATURES if creature.rarity in SPECIAL_RARITIES
+)
+REGULAR_CREATURES = tuple(
+    creature for creature in CREATURES if creature.rarity not in SPECIAL_RARITIES
+)
+REGULAR_OFFERS_BEFORE_SPECIAL = 3
 
 RARITY_COLORS = {
     "Common": (210, 220, 229),
@@ -48,6 +59,9 @@ RARITY_COLORS = {
     "Epic": (206, 145, 255),
     "Legendary": (255, 205, 88),
     "Mythic": (255, 125, 185),
+    "Chroma": (93, 231, 154),
+    "God": (255, 218, 91),
+    "Mega": (255, 111, 92),
 }
 
 
@@ -82,12 +96,19 @@ class Game:
         self.lock_cooldown = 0.0
         self.elapsed = 0.0
         self.offer_timer = 0.0
+        self.regular_offers_since_special = 0
         self.offer = self.roll_offer()
         self.message = "Buy a creature or sneak into the rival base!"
         self.message_timer = 5.0
 
     def roll_offer(self) -> CreatureType:
-        return self.rng.choices(CREATURES, weights=[item.weight for item in CREATURES])[0]
+        if self.regular_offers_since_special >= REGULAR_OFFERS_BEFORE_SPECIAL:
+            self.regular_offers_since_special = 0
+            return self.rng.choice(SPECIAL_CREATURES)
+        self.regular_offers_since_special += 1
+        return self.rng.choices(
+            REGULAR_CREATURES, weights=[item.weight for item in REGULAR_CREATURES]
+        )[0]
 
     @property
     def rival_locked(self) -> bool:
@@ -209,6 +230,26 @@ def draw_creature(screen: pygame.Surface, creature: CreatureType, pos: pygame.Ve
     x, y = int(pos.x), int(pos.y)
     color = creature.color
     dark = (35, 38, 57)
+    if creature.rarity == "Chroma":
+        chroma_colors = (
+            (255, 91, 112), (255, 177, 82), (255, 232, 104),
+            (89, 220, 137), (83, 179, 255), (177, 118, 255),
+        )
+        for index, aura_color in enumerate(chroma_colors):
+            pygame.draw.arc(
+                screen,
+                aura_color,
+                (x - radius - 5, y - radius - 5, radius * 2 + 10, radius * 2 + 10),
+                index * math.tau / len(chroma_colors),
+                (index + 1) * math.tau / len(chroma_colors),
+                4,
+            )
+    elif creature.rarity == "God":
+        pygame.draw.circle(screen, (255, 232, 151), (x, y), radius + 7, 3)
+        pygame.draw.circle(screen, (255, 255, 221), (x, y), radius + 11, 1)
+    elif creature.rarity == "Mega":
+        pygame.draw.circle(screen, (255, 111, 92), (x, y), radius + 7, 4)
+
     if creature.shape == "banana":
         pygame.draw.ellipse(screen, color, (x - radius, y - radius, radius * 2, radius * 2))
         pygame.draw.ellipse(screen, (55, 66, 87), (x - radius + 8, y - radius - 5, radius * 2 - 4, radius * 2 - 4))
@@ -218,6 +259,20 @@ def draw_creature(screen: pygame.Surface, creature: CreatureType, pos: pygame.Ve
     elif creature.shape == "toaster":
         pygame.draw.rect(screen, color, (x - radius, y - radius + 4, radius * 2, radius * 2 - 4), border_radius=8)
         pygame.draw.line(screen, dark, (x - 12, y - radius + 8), (x + 12, y - radius + 8), 3)
+    elif creature.shape == "mega":
+        pygame.draw.rect(screen, (108, 65, 75), (x - radius - 2, y - radius + 3, radius * 2 + 4, radius * 2 - 1), border_radius=7)
+        pygame.draw.rect(screen, color, (x - radius, y - radius + 5, radius * 2, radius * 2 - 6), border_radius=6)
+        pygame.draw.rect(screen, (255, 211, 105), (x - 7, y + 7, 14, 7), border_radius=2)
+        pygame.draw.line(screen, (255, 220, 130), (x - 13, y - radius + 8), (x + 13, y - radius + 8), 3)
+    elif creature.shape == "god":
+        pygame.draw.circle(screen, color, (x, y), radius)
+        pygame.draw.polygon(
+            screen,
+            (255, 244, 179),
+            [(x - 13, y - radius + 3), (x - 10, y - radius - 8),
+             (x, y - radius + 1), (x + 10, y - radius - 8),
+             (x + 13, y - radius + 3)],
+        )
     else:
         pygame.draw.circle(screen, color, (x, y), radius)
         if creature.shape == "octopus":
@@ -227,6 +282,9 @@ def draw_creature(screen: pygame.Surface, creature: CreatureType, pos: pygame.Ve
             pygame.draw.polygon(screen, (255, 200, 84), [(x + 15, y), (x + 30, y + 5), (x + 15, y + 9)])
         elif creature.shape == "turnip":
             pygame.draw.polygon(screen, (99, 215, 125), [(x, y - radius), (x - 12, y - radius - 15), (x, y - radius - 8), (x + 12, y - radius - 18)])
+        elif creature.shape == "chroma":
+            pygame.draw.arc(screen, (77, 183, 116), (x - radius - 9, y - 2, 20, 20), 0.2, 5.3, 5)
+            pygame.draw.line(screen, (255, 116, 160), (x + radius - 2, y + 6), (x + radius + 8, y + 10), 3)
     for dx in (-7, 7):
         pygame.draw.circle(screen, dark, (x + dx, y), 3)
     pygame.draw.arc(screen, dark, (x - 7, y + 4, 14, 9), 3.14, 6.28, 2)
