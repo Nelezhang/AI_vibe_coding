@@ -3,6 +3,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 const canvas = document.querySelector('#arena');
 const titleScreen = document.querySelector('#titleScreen');
 const gameHud = document.querySelector('#gameHud');
+const touchControls = document.querySelector('#touchControls');
 const playButton = document.querySelector('#playButton');
 const characterSelect = document.querySelector('#characterSelect');
 const weaponSelect = document.querySelector('#weaponSelect');
@@ -111,6 +112,7 @@ let kills = 0;
 let running = false;
 let lastTime = 0;
 let pointerDown = false;
+let firePointerId = null;
 let hitFlash = 0;
 let muzzleTimer = 0;
 let activeCharacter = characters.nova;
@@ -387,7 +389,7 @@ function spawnEnemy() {
     y = randomBetween(-7.0, 7.0);
   }
   const radius = chosenCharacter.radius;
-  const startingLevel = 20;
+  const startingLevel = 500;
   const levelScale = 1 + (startingLevel - 1) * 0.12;
   const startingHealth = Math.round(chosenCharacter.health * 0.55 * levelScale);
   const enemy = {
@@ -545,6 +547,7 @@ function startBattle() {
   for (let i = 0; i < 3; i++) spawnEnemy();
   titleScreen.hidden = true;
   gameHud.hidden = false;
+  touchControls.hidden = false;
   battleBanner.hidden = true;
   killsText.textContent = '00';
   running = true;
@@ -717,6 +720,7 @@ function damagePlayer(amount) {
 function returnToTitle() {
   running = false;
   pointerDown = false;
+  firePointerId = null;
   controls.clear();
   for (const enemy of enemies) removeEnemyActors(enemy);
   for (const ally of allies) removeEnemyActors(ally);
@@ -732,6 +736,7 @@ function returnToTitle() {
     playerMesh = null;
   }
   gameHud.hidden = true;
+  touchControls.hidden = true;
   titleScreen.hidden = false;
   battleBanner.hidden = true;
   titleEyebrow.innerHTML = '<i></i> BATTLE OVER · LOADOUT READY';
@@ -943,9 +948,9 @@ function updateBullets(dt) {
           remove = !bullet.pierce;
         } else if (Math.hypot(player.x - bullet.x, player.y - bullet.y) < player.radius + bullet.radius) {
         damagePlayer(bullet.damage);
+        if (!running) return;
         makeBurst(bullet.x, bullet.y, bullet.mesh.material.color, 4);
         remove = !bullet.pierce;
-        if (!running) return;
         }
       }
     }
@@ -1013,6 +1018,11 @@ function update(dt) {
 }
 
 function render() {
+  const followPlayer = running && player && canvas.clientWidth < 650;
+  const cameraX = followPlayer ? player.x : 0;
+  const cameraY = followPlayer ? player.y : 0;
+  camera.position.set(cameraX, cameraY - 3.2, 27);
+  camera.lookAt(cameraX, cameraY, 0);
   if (muzzleTimer > 0 && playerMesh) fillLight.intensity = 95;
   else fillLight.intensity = 55;
   renderer.render(scene, camera);
@@ -1034,23 +1044,47 @@ function onPointerMove(event) {
 
 playButton.addEventListener('click', startBattle);
 for (const select of [characterSelect, weaponSelect, mapSelect]) select.addEventListener('change', updateLoadoutLabels);
+mapSelect.addEventListener('change', () => {
+  if (!running) {
+    setupArena(activeMap);
+    render();
+  }
+});
 canvas.addEventListener('pointermove', onPointerMove);
 canvas.addEventListener('pointerdown', (event) => {
   if (!running) return;
   event.preventDefault();
   canvas.setPointerCapture(event.pointerId);
+  firePointerId = event.pointerId;
   pointerDown = true;
   aimAtPointer(event);
   fireWeapon();
 });
-window.addEventListener('pointerup', () => { pointerDown = false; });
-window.addEventListener('pointercancel', () => { pointerDown = false; });
+for (const button of touchControls.querySelectorAll('button')) {
+  button.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    controls.add(button.dataset.move);
+  });
+  const stopMoving = () => controls.delete(button.dataset.move);
+  button.addEventListener('pointerup', stopMoving);
+  button.addEventListener('pointercancel', stopMoving);
+  button.addEventListener('lostpointercapture', stopMoving);
+}
+function stopFiring(event) {
+  if (event.pointerId === firePointerId) {
+    pointerDown = false;
+    firePointerId = null;
+  }
+}
+window.addEventListener('pointerup', stopFiring);
+window.addEventListener('pointercancel', stopFiring);
 window.addEventListener('keydown', (event) => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
   controls.add(event.code);
 });
 window.addEventListener('keyup', (event) => controls.delete(event.code));
-window.addEventListener('blur', () => { controls.clear(); pointerDown = false; });
+window.addEventListener('blur', () => { controls.clear(); pointerDown = false; firePointerId = null; });
 window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(canvas);
 updateLoadoutLabels();
